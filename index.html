@@ -1,0 +1,1035 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Scheduler · Programación de personal</title>
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,600;9..144,800&family=Outfit:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet" />
+<style>
+  :root {
+    --ink: #0F1115;
+    --paper: #FAF7F2;
+    --accent: #FF5B2E;
+    --accent2: #0B6E4F;
+    --muted: #6B6357;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { min-height: 100%; }
+  body {
+    font-family: 'Outfit', system-ui, sans-serif;
+    background: var(--paper);
+    color: var(--ink);
+    -webkit-font-smoothing: antialiased;
+    background-image:
+      radial-gradient(at 12% 8%, rgba(255, 91, 46, 0.08) 0, transparent 45%),
+      radial-gradient(at 88% 92%, rgba(11, 110, 79, 0.08) 0, transparent 45%),
+      linear-gradient(rgba(15, 17, 21, 0.04) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(15, 17, 21, 0.04) 1px, transparent 1px);
+    background-size: auto, auto, 24px 24px, 24px 24px;
+  }
+  .wrap { max-width: 1100px; margin: 0 auto; padding: 40px 24px 80px; }
+
+  header.hero { margin-bottom: 36px; }
+  .eyebrow {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--muted);
+    display: flex; align-items: center; gap: 8px;
+    margin-bottom: 12px;
+  }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--accent); display: inline-block; }
+  h1 { font-family: 'Fraunces', serif; font-weight: 800; font-size: 56px; line-height: 1; }
+  h1 .accent { color: var(--accent); }
+  .lead { color: var(--muted); margin-top: 12px; max-width: 640px; }
+
+  /* Tabs */
+  nav.tabs {
+    display: flex; gap: 8px; padding: 8px;
+    background: var(--paper);
+    border: 1px solid rgba(15, 17, 21, 0.1);
+    border-radius: 16px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+  }
+  .tabBtn {
+    flex: 1 1 200px;
+    border: none;
+    background: transparent;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 500;
+    padding: 12px 18px;
+    border-radius: 12px;
+    cursor: pointer;
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    transition: all 0.2s;
+  }
+  .tabBtn:hover:not(.active) { background: rgba(15,17,21,0.05); }
+  .tabBtn.active { background: var(--ink); color: var(--paper); box-shadow: 0 2px 6px rgba(0,0,0,0.12); }
+
+  /* Secciones */
+  section.card {
+    background: var(--paper);
+    border: 1px solid rgba(15, 17, 21, 0.1);
+    border-radius: 20px;
+    padding: 22px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+    margin-bottom: 22px;
+  }
+  section.card h3 {
+    font-family: 'Fraunces', serif;
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 14px;
+  }
+
+  .modeHead { margin-bottom: 24px; }
+  .modeHead .badges { display: flex; gap: 10px; align-items: center; margin-bottom: 8px; flex-wrap: wrap; }
+  .badge {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+    padding: 4px 12px; border-radius: 999px;
+  }
+  .badge.b1 { background: rgba(255,91,46,0.1); color: var(--accent); }
+  .badge.b2 { background: rgba(11,110,79,0.1); color: var(--accent2); }
+  .modeHead h2 {
+    font-family: 'Fraunces', serif;
+    font-size: 36px; font-weight: 700; line-height: 1.1;
+  }
+  .modeHead p { color: var(--muted); margin-top: 8px; max-width: 720px; }
+
+  /* Tablas */
+  .tblWrap { overflow-x: auto; }
+  table.tbl { width: 100%; border-collapse: collapse; font-size: 14px; }
+  table.tbl th, table.tbl td {
+    border: 1px solid rgba(15, 17, 21, 0.15);
+    padding: 8px;
+    text-align: center;
+  }
+  table.tbl th { background: var(--ink); color: var(--paper); font-weight: 500; }
+  table.tbl tbody tr:nth-child(odd) td { background: var(--paper); }
+  table.tbl tbody tr:nth-child(even) td { background: rgba(250,247,242,0.6); }
+  table.tbl td.tl { text-align: left; }
+
+  .cellInput {
+    width: 100%; height: 100%; min-height: 38px;
+    border: none; background: transparent;
+    text-align: center;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 14px;
+    color: var(--ink);
+    outline: none;
+    padding: 8px;
+  }
+  .cellInput:focus { background: rgba(255,91,46,0.1); }
+  td.input { padding: 0 !important; }
+
+  /* Botones */
+  .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; justify-content: space-between; margin-bottom: 16px; }
+  .toolbar .actions { display: flex; gap: 8px; flex-wrap: wrap; }
+  .btn {
+    border: 1px solid rgba(15,17,21,0.2);
+    background: transparent;
+    color: var(--ink);
+    font-family: inherit;
+    font-size: 12px;
+    padding: 8px 16px;
+    border-radius: 999px;
+    cursor: pointer;
+    display: inline-flex; align-items: center; gap: 6px;
+    transition: all 0.2s;
+  }
+  .btn:hover { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+
+  .field { display: inline-flex; flex-direction: column; gap: 4px; }
+  .field label {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.15em;
+    text-transform: uppercase; color: var(--muted);
+  }
+  .field input {
+    width: 100px;
+    border: 1px solid rgba(15,17,21,0.2);
+    background: var(--paper);
+    border-radius: 10px;
+    padding: 8px 12px;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 16px;
+    outline: none;
+  }
+  .field input:focus { border-color: var(--accent2); }
+
+  /* Stat cards */
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 16px; margin-bottom: 22px; }
+  .stat {
+    background: var(--paper);
+    border: 1px solid rgba(15,17,21,0.1);
+    border-radius: 18px;
+    padding: 18px;
+    box-shadow: 0 1px 2px rgba(0,0,0,0.04);
+  }
+  .stat.dark { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .stat .lab {
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+    opacity: 0.7;
+  }
+  .stat .val {
+    font-family: 'Fraunces', serif;
+    font-weight: 700;
+    font-size: 48px;
+    line-height: 1;
+    margin-top: 8px;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* Celdas resaltadas */
+  .restCell {
+    background: repeating-linear-gradient(
+      45deg,
+      rgba(255, 91, 46, 0.18),
+      rgba(255, 91, 46, 0.18) 6px,
+      rgba(255, 91, 46, 0.05) 6px,
+      rgba(255, 91, 46, 0.05) 12px
+    );
+    color: var(--accent);
+    font-weight: 600;
+  }
+  .shiftCell {
+    background: rgba(11, 110, 79, 0.12);
+    color: var(--accent2);
+    font-weight: 600;
+  }
+
+  /* === Estilo "tablero": cada celda muestra la necesidad restante === */
+  /* en azul, y los pares/cero elegidos van con recuadro verde */
+  .resCell {
+    height: 44px;
+    padding: 0 !important;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 18px;
+    font-weight: 600;
+    color: #1f4ed8; /* azul como el manuscrito */
+    background: var(--paper);
+    text-align: center;
+    vertical-align: middle;
+  }
+  /* celda vacía: gris, sin número */
+  .resCell.empty {
+    color: rgba(15,17,21,0.15);
+    background: rgba(15,17,21,0.02);
+  }
+  /* celda recuadrada (día libre elegido o cero alcanzado) */
+  .resCell.picked {
+    box-shadow: inset 0 0 0 2px var(--accent2);
+    color: var(--accent2);
+    background: rgba(11, 110, 79, 0.07);
+    border-radius: 4px;
+    font-weight: 700;
+  }
+  /* === Celda clickeable (sólo en la tabla de días libres) === */
+  .resCell.clickable { cursor: pointer; transition: background 0.15s; }
+  .resCell.clickable:hover {
+    background: rgba(255, 91, 46, 0.08);
+  }
+  /* override manual: badge sutil en la fila */
+  .resCell.picked.manual {
+    box-shadow: inset 0 0 0 2px var(--accent);
+    color: var(--accent);
+    background: rgba(255, 91, 46, 0.07);
+  }
+  /* selección a medias (esperando segundo día) */
+  .resCell.pending {
+    box-shadow: inset 0 0 0 2px var(--accent);
+    background: rgba(255, 91, 46, 0.12);
+    color: var(--accent);
+    border-radius: 4px;
+    animation: pulse 1s ease-in-out infinite alternate;
+  }
+  @keyframes pulse {
+    from { box-shadow: inset 0 0 0 2px var(--accent); }
+    to { box-shadow: inset 0 0 0 3px var(--accent); }
+  }
+  /* días candidatos (los dos vecinos del pendiente) */
+  .resCell.candidate {
+    background: rgba(255, 91, 46, 0.05);
+    box-shadow: inset 0 0 0 1px rgba(255, 91, 46, 0.4);
+    border-radius: 4px;
+  }
+  /* badge "Manual" al inicio de la fila editada */
+  .manualBadge {
+    display: inline-block;
+    margin-left: 6px;
+    padding: 1px 6px;
+    background: var(--accent);
+    color: var(--paper);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 9px;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    border-radius: 3px;
+    vertical-align: middle;
+  }
+  .resetCellBtn {
+    border: none;
+    background: transparent;
+    color: var(--muted);
+    font-size: 14px;
+    cursor: pointer;
+    padding: 0 2px;
+    margin-left: 4px;
+    line-height: 1;
+  }
+  .resetCellBtn:hover { color: var(--accent); }
+  /* Cabecera con subtítulo de necesidad */
+  .boardHead .needsub {
+    display: block;
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    opacity: 0.7;
+    font-weight: 400;
+    margin-top: 2px;
+  }
+
+  .helpBox {
+    background: rgba(255,91,46,0.07);
+    border: 1px solid rgba(255,91,46,0.2);
+    border-radius: 12px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    color: var(--ink);
+    display: flex;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .helpBox strong { color: var(--accent); }
+  .ok { color: var(--accent2); font-weight: 600; }
+  .bad { color: #c0392b; font-weight: 600; }
+  .mono { font-family: 'JetBrains Mono', monospace; }
+
+  ol.steps { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  ol.steps li {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 12px;
+    padding: 8px 12px;
+    background: rgba(250,247,242,0.7);
+    border: 1px solid rgba(15,17,21,0.06);
+    border-radius: 10px;
+    font-size: 14px;
+  }
+  ol.steps .stepBadge {
+    background: var(--ink); color: var(--paper);
+    font-family: 'JetBrains Mono', monospace;
+    font-size: 11px;
+    padding: 2px 8px;
+    border-radius: 4px;
+  }
+  ol.steps .traceRem { margin-left: auto; font-family: 'JetBrains Mono', monospace; font-size: 12px; color: var(--muted); }
+
+  .readout { margin-top: 22px; padding: 16px; border: 1px solid rgba(15,17,21,0.1); border-radius: 14px; background: var(--paper); }
+  .readout h4 { font-family: 'Fraunces', serif; font-size: 13px; letter-spacing: 0.15em; text-transform: uppercase; margin-bottom: 8px; }
+  .readout ul { list-style: none; font-size: 14px; color: var(--muted); }
+  .readout ul li { padding: 2px 0; }
+  .readout ul li strong { color: var(--ink); font-weight: 600; }
+  .readout ul li.total { color: var(--ink); font-weight: 600; padding-top: 8px; }
+
+  footer.foot { text-align: center; color: var(--muted); font-size: 12px; margin-top: 60px; padding-top: 22px; border-top: 1px solid rgba(15,17,21,0.1); }
+  footer.foot p { margin: 4px 0; }
+
+  .hidden { display: none !important; }
+
+  @keyframes rise { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: translateY(0); } }
+  .rise { animation: rise 0.4s ease-out both; }
+
+  @media (max-width: 600px) {
+    h1 { font-size: 40px; }
+    .modeHead h2 { font-size: 28px; }
+    .stat .val { font-size: 36px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- HERO -->
+  <header class="hero">
+    <div class="eyebrow"><span class="dot"></span> Investigación de operaciones</div>
+    <h1>Scheduler<span class="accent">.</span></h1>
+    <p class="lead">
+      Resuelve automáticamente problemas de programación de personal:
+      <em>días libres consecutivos</em> y <em>turnos de horas consecutivas</em>.
+      Solo introduces los datos.
+    </p>
+  </header>
+
+  <!-- TABS -->
+  <nav class="tabs">
+    <button class="tabBtn active" data-tab="days">📅 Días libres</button>
+    <button class="tabBtn" data-tab="shifts">⏰ Turnos consecutivos</button>
+  </nav>
+
+  <!-- ============ TAB 1: DÍAS LIBRES ============ -->
+  <main id="tab-days">
+    <div class="modeHead rise">
+      <div class="badges">
+        <span class="badge b1">Modo 1</span>
+        <span class="eyebrow" style="margin-bottom:0">Días libres consecutivos</span>
+      </div>
+      <h2>Programación de días de descanso</h2>
+      <p>
+        Ingresa cuántos trabajadores necesitas cada día de la semana. La app calcula
+        el mínimo de trabajadores a contratar dándole a cada uno
+        <em>2 días consecutivos</em> de descanso.
+      </p>
+    </div>
+
+    <section class="card rise">
+      <div class="toolbar">
+        <h3 style="margin:0">Trabajadores necesarios por día</h3>
+        <div class="actions">
+          <button class="btn" id="daysExample">Ejemplo del tablero</button>
+          <button class="btn" id="daysReset">↺ Limpiar</button>
+        </div>
+      </div>
+      <div class="tblWrap">
+        <table class="tbl" id="daysInputTbl">
+          <thead><tr id="daysHeader"></tr></thead>
+          <tbody><tr id="daysInputRow"></tr></tbody>
+        </table>
+      </div>
+    </section>
+
+    <div class="stats rise">
+      <div class="stat dark">
+        <div class="lab">Trabajadores requeridos</div>
+        <div class="val" id="daysTotal">0</div>
+      </div>
+      <div class="stat">
+        <div class="lab">Necesidad total semanal</div>
+        <div class="val" id="daysNeedTotal">0</div>
+      </div>
+      <div class="stat">
+        <div class="lab">Cobertura total</div>
+        <div class="val" id="daysCovTotal">0</div>
+      </div>
+    </div>
+
+    <section class="card rise">
+      <h3>Asignación de cada trabajador</h3>
+      <p style="font-size:13px; color: var(--muted); margin-bottom:14px;">
+        Cada fila muestra la <strong>necesidad restante</strong> en cada día después
+        de asignar a ese trabajador. Las celdas con <strong>recuadro verde</strong> son
+        los <strong>2 días consecutivos de descanso</strong> que el algoritmo elige
+        automáticamente. Las celdas con <strong>recuadro naranja</strong> son descansos
+        que <em>vos</em> elegiste a mano.
+      </p>
+
+      <div class="helpBox">
+        <span style="font-size:18px;">✏️</span>
+        <div>
+          <strong>¿Querés cambiar los días de descanso de algún trabajador?</strong><br/>
+          Hacé clic en el día donde querés que descanse. Después hacé clic en el día
+          consecutivo (anterior o siguiente) para confirmar el par. Si te equivocaste,
+          volvé a hacer clic en una celda naranja para quitar la elección manual.
+          <button class="btn" id="daysClearOverrides" style="margin-top:8px;">↺ Limpiar elecciones manuales</button>
+        </div>
+      </div>
+
+      <div class="tblWrap">
+        <table class="tbl" id="daysOutputTbl"></table>
+      </div>
+    </section>
+
+    <section class="card rise">
+      <h3>Paso a paso del algoritmo</h3>
+      <ol class="steps" id="daysSteps"></ol>
+    </section>
+  </main>
+
+  <!-- ============ TAB 2: TURNOS ============ -->
+  <main id="tab-shifts" class="hidden">
+    <div class="modeHead rise">
+      <div class="badges">
+        <span class="badge b2">Modo 2</span>
+        <span class="eyebrow" style="margin-bottom:0">Turnos de horas consecutivas</span>
+      </div>
+      <h2>Programación de turnos</h2>
+      <p>
+        Cada trabajador trabaja un turno fijo de N horas consecutivas. La app calcula
+        cuántos trabajadores deben iniciar en cada hora para cubrir la demanda con
+        el menor número total de personas.
+      </p>
+    </div>
+
+    <section class="card rise">
+      <div class="toolbar">
+        <div class="field">
+          <label>Duración del turno (horas)</label>
+          <input type="number" id="shiftLen" min="1" value="4" />
+        </div>
+        <div class="actions">
+          <button class="btn" id="shiftAdd">+ Hora</button>
+          <button class="btn" id="shiftRemove">− Hora</button>
+          <button class="btn" id="shiftExample">Ejemplo del tablero</button>
+          <button class="btn" id="shiftReset">↺ Limpiar</button>
+        </div>
+      </div>
+      <div class="tblWrap">
+        <table class="tbl" id="shiftInputTbl"></table>
+      </div>
+    </section>
+
+    <div class="stats rise">
+      <div class="stat dark">
+        <div class="lab">Total trabajadores</div>
+        <div class="val" id="shiftTotal">0</div>
+      </div>
+      <div class="stat">
+        <div class="lab">Turno (horas)</div>
+        <div class="val" id="shiftLenOut">0</div>
+      </div>
+      <div class="stat">
+        <div class="lab">Demanda total</div>
+        <div class="val" id="shiftDemand">0</div>
+      </div>
+    </div>
+
+    <section class="card rise">
+      <h3>Programación escalonada</h3>
+      <p style="font-size:13px; color: var(--muted); margin-bottom:14px;">
+        Cada fila es un grupo de trabajadores que entra a una hora concreta.
+        Permanecen activos durante <span id="shiftLenInline">4</span> horas.
+      </p>
+      <div class="tblWrap">
+        <table class="tbl" id="shiftOutputTbl"></table>
+      </div>
+
+      <div class="readout">
+        <h4>Lectura del resultado</h4>
+        <ul id="shiftReadout"></ul>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    <p>Algoritmos: <span class="mono">Tibrewala–Browne</span> (días libres) y <span class="mono">greedy hour-by-hour</span> (turnos).</p>
+    <p>Una sola página HTML. Para subir a GitHub Pages: subí este archivo como <span class="mono">index.html</span> en tu repo y activá Pages.</p>
+  </footer>
+</div>
+
+<script>
+/* ============================================================
+   ALGORITMOS
+   ============================================================ */
+
+const DAY_LABELS = ['LUN', 'MAR', 'MIE', 'JUE', 'VIE', 'SAB', 'DOM'];
+
+/**
+ * Solver de días libres (heurística Tibrewala–Browne).
+ * Cada iteración elige el par de días consecutivos circulares con menor
+ * suma de necesidades restantes y le asigna ese descanso a un trabajador.
+ *
+ * `overrides` es un array opcional: para cada trabajador (índice 0..n-1)
+ * se puede pasar un par [a, b] de días libres elegidos a mano por el usuario.
+ * Si no hay override para ese trabajador (null/undefined), se usa la heurística.
+ * Después del último override, el algoritmo sigue automáticamente hasta
+ * cubrir toda la necesidad.
+ */
+function solveDaysOff(needs, overrides = []) {
+  const remaining = needs.map(n => Math.max(0, Math.floor(Number(n) || 0)));
+  const trace = [{ step: 0, remaining: [...remaining], note: 'Estado inicial' }];
+  const workers = [];
+  const pairs = [];
+  for (let i = 0; i < 7; i++) pairs.push([i, (i + 1) % 7]);
+
+  // Validar un par: 2 índices distintos en [0,6]
+  const isValidPair = (p) =>
+    Array.isArray(p) && p.length === 2 &&
+    Number.isInteger(p[0]) && Number.isInteger(p[1]) &&
+    p[0] >= 0 && p[0] < 7 && p[1] >= 0 && p[1] < 7 && p[0] !== p[1];
+
+  let safety = 0;
+  while (remaining.some(x => x > 0)) {
+    if (++safety > 5000) break;
+
+    let chosenPair = null;
+    let isOverride = false;
+    const idx = workers.length;
+    if (idx < overrides.length && isValidPair(overrides[idx])) {
+      chosenPair = [...overrides[idx]];
+      isOverride = true;
+    } else {
+      // Heurística greedy: elegir el par circular con menor suma
+      let bestPair = null, bestSum = Infinity;
+      for (const [a, b] of pairs) {
+        const s = remaining[a] + remaining[b];
+        if (s < bestSum) { bestSum = s; bestPair = [a, b]; }
+      }
+      chosenPair = bestPair;
+    }
+
+    const restSet = new Set(chosenPair);
+    const worksDays = [];
+    const remainingAfter = Array(7).fill(0);
+    for (let d = 0; d < 7; d++) {
+      if (!restSet.has(d)) {
+        worksDays.push(d);
+        if (remaining[d] > 0) remaining[d] -= 1;
+      }
+      remainingAfter[d] = remaining[d];
+    }
+    const worker = {
+      id: workers.length + 1,
+      restDays: chosenPair,
+      restDaysLabels: chosenPair.map(i => DAY_LABELS[i]),
+      worksDays,
+      remainingAfter,
+      isOverride,
+    };
+    workers.push(worker);
+    trace.push({
+      step: trace.length,
+      remaining: [...remaining],
+      note: `Trabajador ${worker.id}: descansa ${worker.restDaysLabels.join('-')}${isOverride ? ' (manual)' : ''}`,
+    });
+  }
+
+  const coverage = Array(7).fill(0);
+  for (const w of workers) for (const d of w.worksDays) coverage[d] += 1;
+
+  return {
+    days: DAY_LABELS,
+    needs: needs.map(n => Math.max(0, Math.floor(Number(n) || 0))),
+    totalWorkers: workers.length,
+    workers,
+    coverage,
+    trace,
+  };
+}
+
+/**
+ * Solver de turnos consecutivos (greedy hour-by-hour).
+ * En cada hora h calcula el déficit y mete el número justo de trabajadores
+ * nuevos, que aportan capacidad durante L horas.
+ */
+function solveShifts({ hours, needs, shiftLength }) {
+  const H = hours.length;
+  const L = Math.max(1, Math.floor(shiftLength));
+  const need = needs.map(n => Math.max(0, Math.floor(Number(n) || 0)));
+  const coverage = Array(H).fill(0);
+  const groups = Array(H).fill(0);
+  // Vamos a trackear, para cada grupo creado, cómo quedó la necesidad
+  // restante en cada hora DESPUÉS de su aporte (esto es lo que muestra
+  // el tablero: la necesidad va bajando hora a hora).
+  const remainingByHour = need.slice(); // necesidad pendiente por cubrir en cada hora
+  const groupsRows = []; // {startIndex, startHour, size, remainingAfter[H]}
+
+  for (let h = 0; h < H; h++) {
+    const deficit = Math.max(0, remainingByHour[h]);
+    if (deficit > 0) {
+      groups[h] += deficit;
+      // El grupo cubre desde h hasta h+L-1, restando 'deficit' de la necesidad
+      for (let k = 0; k < L && h + k < H; k++) {
+        coverage[h + k] += deficit;
+        remainingByHour[h + k] = Math.max(0, remainingByHour[h + k] - deficit);
+      }
+      // Snapshot de la necesidad restante después de este grupo
+      groupsRows.push({
+        startIndex: h,
+        startHour: hours[h],
+        size: deficit,
+        remainingAfter: remainingByHour.slice(),
+      });
+    }
+  }
+
+  // Filas para visualización compatible con la versión anterior
+  const rows = groupsRows.map(g => {
+    const row = Array(H).fill(null);
+    for (let k = 0; k < L && g.startIndex + k < H; k++) row[g.startIndex + k] = g.size;
+    return { ...g, row };
+  });
+
+  return {
+    hours, needs: need, shiftLength: L,
+    coverage, groups, rows,
+    totalWorkers: groups.reduce((a, b) => a + b, 0),
+  };
+}
+
+/* ============================================================
+   ESTADO Y RENDER
+   ============================================================ */
+
+// --- Tabs ---
+document.querySelectorAll('.tabBtn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tabBtn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    const tab = btn.dataset.tab;
+    document.getElementById('tab-days').classList.toggle('hidden', tab !== 'days');
+    document.getElementById('tab-shifts').classList.toggle('hidden', tab !== 'shifts');
+  });
+});
+
+// =================== TAB 1: DÍAS LIBRES ===================
+let daysNeeds = [4, 3, 4, 2, 3, 1, 2];
+
+// Overrides manuales del usuario: array donde overrides[i] = [d1, d2] son los
+// días libres elegidos a mano para el trabajador (i+1). null/undefined = automático.
+let daysOverrides = [];
+
+// Selección pendiente: cuando el usuario hizo clic en una celda y espera
+// confirmar el par (clic en el día consecutivo). null si no hay nada pendiente.
+let pendingPick = null; // { workerIdx: number, dayIdx: number }
+
+// Helper para etiquetar los trabajadores como "1er, 2do, 3er, 4to..." como en la imagen
+function ordinal(n) {
+  const map = {1:'1er', 2:'2do', 3:'3er', 4:'4to', 5:'5to', 6:'6to', 7:'7mo', 8:'8vo', 9:'9no', 10:'10mo'};
+  return map[n] || `${n}º`;
+}
+
+// Determina si dos días son consecutivos (en el ciclo LUN..DOM..LUN)
+function areConsecutive(d1, d2) {
+  if (d1 === d2) return false;
+  return (d1 + 1) % 7 === d2 || (d2 + 1) % 7 === d1;
+}
+
+// Devuelve los 2 vecinos cíclicos de un día (anterior y siguiente)
+function neighbors(d) {
+  return [(d + 6) % 7, (d + 1) % 7];
+}
+
+function renderDaysInput() {
+  const header = document.getElementById('daysHeader');
+  const row = document.getElementById('daysInputRow');
+  header.innerHTML = DAY_LABELS.map(d => `<th>${d}</th>`).join('');
+  row.innerHTML = daysNeeds.map((n, i) =>
+    `<td class="input"><input type="number" min="0" class="cellInput" data-i="${i}" value="${n}"/></td>`
+  ).join('');
+  row.querySelectorAll('input').forEach(inp => {
+    inp.addEventListener('input', e => {
+      const i = +e.target.dataset.i;
+      daysNeeds[i] = Math.max(0, parseInt(e.target.value) || 0);
+      // Si cambian las necesidades, limpiamos overrides porque pueden volverse inválidos
+      // (ej. ya no se necesitan tantos trabajadores)
+      pendingPick = null;
+      renderDaysOutput();
+    });
+  });
+}
+
+function renderDaysOutput() {
+  const r = solveDaysOff(daysNeeds, daysOverrides);
+  // Si el usuario tenía overrides para trabajadores que ya no existen
+  // (porque al cambiar necesidades el total bajó), los descartamos.
+  if (daysOverrides.length > r.totalWorkers) {
+    daysOverrides = daysOverrides.slice(0, r.totalWorkers);
+  }
+
+  document.getElementById('daysTotal').textContent = r.totalWorkers;
+  document.getElementById('daysNeedTotal').textContent = r.needs.reduce((a, b) => a + b, 0);
+  document.getElementById('daysCovTotal').textContent = r.coverage.reduce((a, b) => a + b, 0);
+
+  // Tabla "tablero": cada celda muestra la necesidad restante después del trabajador.
+  // Las celdas son clickeables para editar el descanso.
+  const tbl = document.getElementById('daysOutputTbl');
+  let html = '<thead><tr><th class="tl"># de trabajadores<br/>necesarios</th>';
+  for (let i = 0; i < 7; i++) {
+    html += `<th class="boardHead">${DAY_LABELS[i]}<span class="needsub">${r.needs[i]}</span></th>`;
+  }
+  html += '</tr></thead><tbody>';
+
+  // Calcular celdas "candidatas" si hay una selección pendiente
+  let candidates = new Set();
+  if (pendingPick) {
+    const [a, b] = neighbors(pendingPick.dayIdx);
+    candidates.add(`${pendingPick.workerIdx}-${a}`);
+    candidates.add(`${pendingPick.workerIdx}-${b}`);
+  }
+
+  r.workers.forEach((w, wIdx) => {
+    const isManual = w.isOverride;
+    html += `<tr><td class="tl mono" style="font-size:12px">${ordinal(w.id)} trabajador${isManual ? '<span class="manualBadge">manual</span>' : ''}</td>`;
+    for (let i = 0; i < 7; i++) {
+      const isRest = w.restDays.includes(i);
+      const val = w.remainingAfter[i];
+      const cls = ['resCell', 'clickable'];
+      // Resaltar pendiente
+      if (pendingPick && pendingPick.workerIdx === wIdx && pendingPick.dayIdx === i) {
+        cls.push('pending');
+      } else if (candidates.has(`${wIdx}-${i}`)) {
+        cls.push('candidate');
+      } else if (isRest) {
+        cls.push('picked');
+        if (isManual) cls.push('manual');
+      }
+      html += `<td class="${cls.join(' ')}" data-w="${wIdx}" data-d="${i}">${val}</td>`;
+    }
+    html += '</tr>';
+  });
+
+  // Fila final del "siguiente trabajador" vacía como en el manuscrito
+  html += `<tr><td class="tl mono" style="font-size:12px">${ordinal(r.totalWorkers + 1)} trabajador</td>`;
+  for (let i = 0; i < 7; i++) {
+    html += `<td class="resCell empty"></td>`;
+  }
+  html += '</tr>';
+  html += '</tbody>';
+  tbl.innerHTML = html;
+
+  // Adjuntar listeners de click a las celdas editables
+  tbl.querySelectorAll('td.clickable').forEach(td => {
+    td.addEventListener('click', () => {
+      const wIdx = +td.dataset.w;
+      const dIdx = +td.dataset.d;
+      handleCellClick(wIdx, dIdx);
+    });
+  });
+
+  // Steps
+  const steps = document.getElementById('daysSteps');
+  steps.innerHTML = r.trace.slice(1).map(t =>
+    `<li>
+      <span class="stepBadge">Paso ${t.step}</span>
+      <span>${t.note}</span>
+      <span class="traceRem">Restante: [${t.remaining.join(', ')}]</span>
+    </li>`
+  ).join('');
+}
+
+/**
+ * Maneja un clic en una celda de la tabla de asignación.
+ * Reglas:
+ *  - Si la celda ya es uno de los 2 días libres del trabajador (override
+ *    manual), quita el override (vuelve al automático).
+ *  - Si no hay selección pendiente: la celda queda como "primer día" pendiente.
+ *  - Si hay pendiente y se clickea uno de los 2 vecinos consecutivos del
+ *    pendiente (en el mismo trabajador): confirma el par como override.
+ *  - Si se clickea otra celda cualquiera: reemplaza el pendiente por la nueva.
+ */
+function handleCellClick(wIdx, dIdx) {
+  // Necesitamos volver a calcular para saber el estado actual del trabajador
+  const r = solveDaysOff(daysNeeds, daysOverrides);
+  if (wIdx >= r.totalWorkers) return;
+  const worker = r.workers[wIdx];
+  const isCurrentRest = worker.restDays.includes(dIdx);
+  const hasOverride = !!daysOverrides[wIdx];
+
+  // Caso 1: clickear una celda ya marcada como descanso manual -> quitar override
+  if (isCurrentRest && hasOverride) {
+    daysOverrides[wIdx] = null;
+    pendingPick = null;
+    renderDaysOutput();
+    return;
+  }
+
+  // Caso 2: hay un pendiente
+  if (pendingPick && pendingPick.workerIdx === wIdx) {
+    // ¿Se clickeó un vecino válido del pendiente?
+    if (areConsecutive(pendingPick.dayIdx, dIdx)) {
+      // Confirmar el par
+      daysOverrides[wIdx] = [pendingPick.dayIdx, dIdx].sort((a, b) => {
+        // Mantener orden lógico: par circular (DOM, LUN) preferimos guardar [DOM, LUN]
+        return a - b;
+      });
+      pendingPick = null;
+      renderDaysOutput();
+      return;
+    }
+    // Clic en la misma celda del pendiente -> cancelar
+    if (pendingPick.dayIdx === dIdx) {
+      pendingPick = null;
+      renderDaysOutput();
+      return;
+    }
+    // Cualquier otra celda -> reemplazar pendiente
+    pendingPick = { workerIdx: wIdx, dayIdx: dIdx };
+    renderDaysOutput();
+    return;
+  }
+
+  // Caso 3: hay un pendiente pero en otro trabajador
+  if (pendingPick && pendingPick.workerIdx !== wIdx) {
+    // Reemplazar pendiente por el nuevo
+    pendingPick = { workerIdx: wIdx, dayIdx: dIdx };
+    renderDaysOutput();
+    return;
+  }
+
+  // Caso 4: no hay pendiente -> arrancar selección
+  pendingPick = { workerIdx: wIdx, dayIdx: dIdx };
+  renderDaysOutput();
+}
+
+document.getElementById('daysExample').addEventListener('click', () => {
+  daysNeeds = [4, 3, 4, 2, 3, 1, 2];
+  daysOverrides = [];
+  pendingPick = null;
+  renderDaysInput(); renderDaysOutput();
+});
+document.getElementById('daysReset').addEventListener('click', () => {
+  daysNeeds = [0, 0, 0, 0, 0, 0, 0];
+  daysOverrides = [];
+  pendingPick = null;
+  renderDaysInput(); renderDaysOutput();
+});
+document.getElementById('daysClearOverrides').addEventListener('click', () => {
+  daysOverrides = [];
+  pendingPick = null;
+  renderDaysOutput();
+});
+
+// Click fuera de la tabla -> cancelar pendiente
+document.addEventListener('click', (e) => {
+  if (!pendingPick) return;
+  if (!e.target.closest('#daysOutputTbl') && !e.target.closest('.helpBox')) {
+    pendingPick = null;
+    renderDaysOutput();
+  }
+});
+
+// =================== TAB 2: TURNOS ===================
+const DEFAULT_HOURS = ['10am','11am','12m','1pm','2pm','3pm','4pm','5pm','6pm','7pm','8pm','9pm'];
+const DEFAULT_NEEDS = [4, 6, 8, 8, 6, 4, 4, 6, 8, 10, 10, 6];
+let shiftHours = [...DEFAULT_HOURS];
+let shiftNeeds = [...DEFAULT_NEEDS];
+let shiftLen = 4;
+
+function renderShiftInput() {
+  const tbl = document.getElementById('shiftInputTbl');
+  let html = '<thead><tr><th class="tl">Hora</th>';
+  shiftHours.forEach((h, i) => {
+    html += `<th class="input"><input class="cellInput" style="color:var(--paper)" data-i="${i}" data-kind="hour" value="${h}"/></th>`;
+  });
+  html += '</tr></thead><tbody><tr><td class="tl mono" style="font-size:12px;font-weight:600">Necesidad</td>';
+  shiftNeeds.forEach((n, i) => {
+    html += `<td class="input"><input type="number" min="0" class="cellInput" data-i="${i}" data-kind="need" value="${n}"/></td>`;
+  });
+  html += '</tr></tbody>';
+  tbl.innerHTML = html;
+
+  tbl.querySelectorAll('input').forEach(inp => {
+    inp.addEventListener('input', e => {
+      const i = +e.target.dataset.i;
+      const k = e.target.dataset.kind;
+      if (k === 'hour') shiftHours[i] = e.target.value;
+      else shiftNeeds[i] = Math.max(0, parseInt(e.target.value) || 0);
+      renderShiftOutput();
+    });
+  });
+}
+
+function renderShiftOutput() {
+  document.getElementById('shiftLenInline').textContent = shiftLen;
+  const r = solveShifts({ hours: shiftHours, needs: shiftNeeds, shiftLength: shiftLen });
+  document.getElementById('shiftTotal').textContent = r.totalWorkers;
+  document.getElementById('shiftLenOut').textContent = r.shiftLength;
+  document.getElementById('shiftDemand').textContent = r.needs.reduce((a, b) => a + b, 0);
+
+  const tbl = document.getElementById('shiftOutputTbl');
+  let html = '<thead><tr><th class="tl">Hora →</th>';
+  r.hours.forEach(h => { html += `<th>${h}</th>`; });
+  html += '</tr></thead><tbody>';
+
+  // Fila "Necesidades de trabajadores"
+  html += '<tr><td class="tl mono" style="font-size:12px;font-weight:600">Necesidades<br/>de trabajadores</td>';
+  r.needs.forEach(n => { html += `<td class="resCell" style="color:#0F1115">${n}</td>`; });
+  html += '</tr>';
+
+  // Una fila por grupo, mostrando la necesidad restante después de ese grupo.
+  // Las celdas que ese grupo cubrió (donde la necesidad bajó hasta 0 o
+  // donde aporta por estar dentro del turno) van recuadradas en verde si
+  // alcanzaron el 0 gracias a este grupo, marcando el "fin de la cobertura".
+  let prevRemaining = r.needs.slice();
+  r.rows.forEach(row => {
+    const labelSize = row.size;
+    const labelText = labelSize === 1 ? 'trabajador' : 'trabajadores';
+    html += `<tr><td class="tl mono" style="font-size:12px">${labelSize} ${labelText}</td>`;
+    for (let i = 0; i < r.hours.length; i++) {
+      const wasInShift = i >= row.startIndex && i < row.startIndex + r.shiftLength;
+      const after = row.remainingAfter[i];
+      // Vacío si esta hora está antes del turno del grupo
+      if (i < row.startIndex) {
+        html += `<td class="resCell empty"></td>`;
+      } else if (wasInShift) {
+        // Hora que el grupo está cubriendo: recuadro verde si llegó a 0
+        // gracias a este grupo, si no, sólo el número
+        const cls = ['resCell'];
+        if (after === 0 && prevRemaining[i] > 0) cls.push('picked');
+        html += `<td class="${cls.join(' ')}">${after}</td>`;
+      } else {
+        // Hora posterior al turno: el grupo no afecta, mostramos el valor heredado
+        html += `<td class="resCell">${after}</td>`;
+      }
+    }
+    html += '</tr>';
+    prevRemaining = row.remainingAfter.slice();
+  });
+
+  // Fila final: confirmación de que todo quedó cubierto (todos en 0)
+  // tipo "8 wdores" del manuscrito que cierra todo
+  html += `<tr><td class="tl mono" style="font-size:12px;font-weight:600">Total: ${r.totalWorkers} wdores</td>`;
+  r.coverage.forEach((c, i) => {
+    const ok = c >= r.needs[i];
+    html += `<td class="resCell ${ok ? '' : 'empty'}" style="color:${ok ? 'var(--accent2)' : '#c0392b'}">${c}</td>`;
+  });
+  html += '</tr>';
+
+  html += '</tbody>';
+  tbl.innerHTML = html;
+
+  // Lectura
+  const ul = document.getElementById('shiftReadout');
+  let liHtml = '';
+  r.rows.forEach(row => {
+    const endIdx = Math.min(r.hours.length - 1, row.startIndex + r.shiftLength - 1);
+    liHtml += `<li>• <strong>${row.size}</strong> trabajadores entran a las <strong>${row.startHour}</strong> y trabajan hasta <strong>${r.hours[endIdx]}</strong>.</li>`;
+  });
+  liHtml += `<li class="total">➜ Total a contratar: ${r.totalWorkers} trabajadores.</li>`;
+  ul.innerHTML = liHtml;
+}
+
+document.getElementById('shiftLen').addEventListener('input', e => {
+  shiftLen = Math.max(1, parseInt(e.target.value) || 1);
+  renderShiftOutput();
+});
+document.getElementById('shiftAdd').addEventListener('click', () => {
+  shiftHours.push(`H${shiftHours.length + 1}`);
+  shiftNeeds.push(0);
+  renderShiftInput(); renderShiftOutput();
+});
+document.getElementById('shiftRemove').addEventListener('click', () => {
+  if (shiftHours.length <= 1) return;
+  shiftHours.pop(); shiftNeeds.pop();
+  renderShiftInput(); renderShiftOutput();
+});
+document.getElementById('shiftExample').addEventListener('click', () => {
+  shiftHours = [...DEFAULT_HOURS];
+  shiftNeeds = [...DEFAULT_NEEDS];
+  shiftLen = 4;
+  document.getElementById('shiftLen').value = 4;
+  renderShiftInput(); renderShiftOutput();
+});
+document.getElementById('shiftReset').addEventListener('click', () => {
+  shiftHours = [...DEFAULT_HOURS];
+  shiftNeeds = Array(DEFAULT_HOURS.length).fill(0);
+  shiftLen = 4;
+  document.getElementById('shiftLen').value = 4;
+  renderShiftInput(); renderShiftOutput();
+});
+
+// Init
+renderDaysInput();
+renderDaysOutput();
+renderShiftInput();
+renderShiftOutput();
+</script>
+</body>
+</html>
